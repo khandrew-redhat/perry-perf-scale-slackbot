@@ -3,7 +3,8 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from rag.qa import get_qa_chain, get_available_models, create_llm_for_model
+from rag.qa import get_qa_chain, create_llm_for_model
+from models import get_available_models
 from langchain_core.prompts import ChatPromptTemplate
 
 app = FastAPI()
@@ -29,7 +30,7 @@ class Question(BaseModel):
 
 @app.get("/models")
 def get_models():
-    """Get list of available models from Llama Stack."""
+    """Get list of available models from models.corp."""
     try:
         models = get_available_models()
         return {"models": models}

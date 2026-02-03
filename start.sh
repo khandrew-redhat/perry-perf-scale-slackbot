@@ -63,6 +63,62 @@ if [ -f "$SCRIPT_DIR/mcp-server/requirements.txt" ]; then
     pip install --quiet -r "$SCRIPT_DIR/mcp-server/requirements.txt"
 fi
 
+# Set models.corp environment variables if not already set
+echo "Setting up models.corp environment variables..."
+
+# Load environment variables from .env file if it exists
+if [ -f "$SCRIPT_DIR/.env" ]; then
+    echo "  Loading environment variables from .env file..."
+    set -a
+    source "$SCRIPT_DIR/.env"
+    set +a
+fi
+
+# Set default API URLs and Model IDs (non-sensitive)
+if [ -z "$GRANITE_MODEL_API" ]; then
+    export GRANITE_MODEL_API="https://granite-3-3-8b-instruct--apicast-production.apps.int.stc.ai.prod.us-east-1.aws.paas.redhat.com:443"
+fi
+if [ -z "$GRANITE_MODEL_ID" ]; then
+    export GRANITE_MODEL_ID="ibm-granite/granite-3.3-8b-instruct"
+fi
+
+if [ -z "$GEMINI_MODEL_API" ]; then
+    export GEMINI_MODEL_API="https://gemini--apicast-production.apps.int.stc.ai.prod.us-east-1.aws.paas.redhat.com:443"
+fi
+if [ -z "$GEMINI_MODEL_ID" ]; then
+    export GEMINI_MODEL_ID="gemini-2.0-flash"
+fi
+
+if [ -z "$CLAUDE_MODEL_API" ]; then
+    export CLAUDE_MODEL_API="https://claude--apicast-production.apps.int.stc.ai.prod.us-east-1.aws.paas.redhat.com:443"
+fi
+if [ -z "$CLAUDE_MODEL_ID" ]; then
+    export CLAUDE_MODEL_ID="claude-sonnet-4@20250514"
+fi
+
+# Check for required user keys (sensitive - must be set by user)
+MISSING_KEYS=()
+if [ -z "$GRANITE_USER_KEY" ]; then
+    MISSING_KEYS+=("GRANITE_USER_KEY")
+fi
+if [ -z "$GEMINI_USER_KEY" ]; then
+    MISSING_KEYS+=("GEMINI_USER_KEY")
+fi
+if [ -z "$CLAUDE_USER_KEY" ]; then
+    MISSING_KEYS+=("CLAUDE_USER_KEY")
+fi
+
+if [ ${#MISSING_KEYS[@]} -gt 0 ]; then
+    echo "  Warning: The following required environment variables are not set:"
+    for key in "${MISSING_KEYS[@]}"; do
+        echo "    - $key"
+    done
+    echo "  Please set these in your environment or create a .env file (see ENV_SETUP.md)"
+    echo "  The application may not work correctly without these keys."
+else
+    echo "  Models.corp configuration loaded successfully"
+fi
+
 # Install frontend dependencies if node_modules doesn't exist
 if [ ! -d "$SCRIPT_DIR/frontend/chatbot/node_modules" ]; then
     echo "Installing frontend dependencies..."

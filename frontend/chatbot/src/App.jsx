@@ -57,22 +57,22 @@ function App() {
   return (
     <>
       <div className="p-6 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Perf & Scale Chatbot</h1>
+      <h1 className="text-2xl font-bold mb-4">Perry the Perf & Scale Chatbot</h1>
       
       {/* Model Selection Dropdown */}
       <div className="mb-4">
         <label htmlFor="model-select" className="block text-sm font-medium text-gray-700 mb-2">
-          Select Model:
+          Select Model (models.corp):
         </label>
         <select
           id="model-select"
           value={selectedModel}
           onChange={(e) => setSelectedModel(e.target.value)}
           className="w-full p-2 border rounded bg-white"
-          disabled={models.length === 0}
+          disabled={models.length === 0 || loading}
         >
           {models.length === 0 ? (
-            <option value="">Loading models...</option>
+            <option value="">{loading ? "Loading models..." : "No models available"}</option>
           ) : (
             models.map((model) => (
               <option key={model.id} value={model.id}>
@@ -81,6 +81,11 @@ function App() {
             ))
           )}
         </select>
+        {models.length > 0 && (
+          <p className="text-xs text-gray-500 mt-1">
+            {models.length} model{models.length !== 1 ? 's' : ''} available from models.corp
+          </p>
+        )}
       </div>
 
       {chat.map((entry, i) => (
