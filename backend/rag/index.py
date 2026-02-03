@@ -9,7 +9,7 @@ from rag.loader import load_from_mcp, load_from_confluence
 def create_vectorstore():
     # Confluence configuration
     confluence_url = "https://spaces.redhat.com/spaces/PerfScale/pages/103427457/PerfScaleEng+Home"
-        confluence_token = os.environ.get("CONFLUENCE_TOKEN")    
+    confluence_token = os.environ.get("CONFLUENCE_TOKEN")    
     # Load documents from Confluence (main page and all subpages)
     print("Loading Confluence pages...")
     confluence_docs = load_from_confluence(confluence_url, confluence_token)
